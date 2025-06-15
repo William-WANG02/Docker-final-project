@@ -7,3 +7,6 @@ $:
       services:
         - vscode
         - docker
+      env:
+        CNB_WELCOME_CMD: |
+          docker compose up -d
