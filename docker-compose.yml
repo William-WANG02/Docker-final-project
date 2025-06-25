@@ -118,14 +118,14 @@ services:
     networks:
       - app_network
 
-  deepseek-r1:
-    image: ollama/ollama:latest
-    ports:
-      - "11434:11434"
-    volumes:
-      - /workspace/deepseek-models:/root/.ollama/models
-    networks:
-      - app_network
+  # deepseek-r1:
+  #   image: ollama/ollama:latest
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - /workspace/deepseek-models:/root/.ollama/models
+  #   networks:
+  #     - app_network
 
 volumes:
   mysql_data:
