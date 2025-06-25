@@ -28,3 +28,4 @@ docker-compose*.yml text eol=lf
 deepseek-models/blobs/sha256-aaaa4f4b6e97126792fd433a2985b2a0bee5c4d69d9bf2cbcc7d0795c53b1d81 filter=lfs diff=lfs merge=lfs -text
 deepseek-models/blobs/sha256-970aa74c0a90ef7482477cf803618e776e173c007bf957f635f1015bfcfef0e6 filter=lfs diff=lfs merge=lfs -text
 deepseek-models/blobs/sha256-e3c5da368c781ba65788b7e5a888cb53e77e2c37b69059bd6316e7eb101164a9 filter=lfs diff=lfs merge=lfs -text
+deepseek-models/blobs/sha256-4cd576d9aa16961244012223abf01445567b061f1814b57dfef699e4cf8df339 filter=lfs diff=lfs merge=lfs -text
