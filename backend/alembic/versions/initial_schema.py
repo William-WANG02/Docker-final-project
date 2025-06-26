@@ -33,6 +33,19 @@ def upgrade() -> None:
         sa.UniqueConstraint('username')
     )
 
+    # Create default user
+    op.execute(f"""
+        INSERT INTO users (
+            email, username, hashed_password, 
+            is_active, is_superuser, created_at, updated_at
+        )
+        SELECT 'admin@example.com', 'admin', '$2b$12$jwA6tgrLTAYimMH7hAox6eyC2Sfb53Ujf2umyffzGRAheT1dcbPxy',
+            true, true, NOW(), NOW()
+        WHERE NOT EXISTS (
+            SELECT 1 FROM users WHERE email = 'admin@example.com'
+        )
+    """)
+
     # Create knowledge_bases table
     op.create_table(
         'knowledge_bases',
