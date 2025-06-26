@@ -18,4 +18,27 @@ $:
         - name: start ollama
           script: |
             export OLLAMA_FLASH_ATTENTION=1
-            nohup ollama serve > /dev/null 2>&1 &          
+            nohup ollama serve > /dev/null 2>&1 &     
+main:
+  push:
+    - services:
+        - docker    
+      git:
+        lfs: false
+      runner:
+        cpus: 32
+      stages:
+        - name: build frontend image
+          jobs:
+            - name: docker build
+              script: | 
+                docker build -t ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/frontend:latest ./frontend
+            - name: docker push
+              script: docker push ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/frontend:latest     
+        - name: build backend image
+          jobs:
+            - name: docker build
+              script: | 
+                docker build -t ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/backend:latest ./backend
+            - name: docker push
+              script: docker push ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/backend:latest     
