@@ -11,17 +11,17 @@ services:
       - minio
     networks:
       - app_network
-    healthcheck:
-      test: ["CMD", "nginx", "-t"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    restart: unless-stopped
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # healthcheck:
+    #   test: ["CMD", "nginx", "-t"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+    # restart: unless-stopped
+    # logging:
+    #   driver: "json-file"
+    #   options:
+    #     max-size: "10m"
+    #     max-file: "3"
 
   backend:
     # image: docker.cnb.cool/opencamp/learning-docker/rag-baseon-deepsseek/backend:latest
@@ -44,17 +44,17 @@ services:
       - db
       - chromadb
       - minio
-    restart: on-failure
-    deploy:
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # restart: on-failure
+    # deploy:
+    #   restart_policy:
+    #     condition: on-failure
+    #     delay: 5s
+    #     max_attempts: 3
+    # logging:
+    #   driver: "json-file"
+    #   options:
+    #     max-size: "10m"
+    #     max-file: "3"
 
   frontend:
     build:
@@ -75,11 +75,11 @@ services:
       - .env
     networks:
       - app_network
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # logging:
+    #   driver: "json-file"
+    #   options:
+    #     max-size: "10m"
+    #     max-file: "3"
 
   db:
     image: mysql:8.0

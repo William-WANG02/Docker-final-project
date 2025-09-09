@@ -3,7 +3,7 @@ $:
     - docker:
         image: docker.cnb.cool/opencamp/learning-docker/exercise-dev-env:ollama
       runner:
-        cpus: 32
+        tags: cnb:arch:amd64:gpu
       services:
         - vscode
         - docker
