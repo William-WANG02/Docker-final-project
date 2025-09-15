@@ -3,7 +3,7 @@ $:
     - docker:
         image: docker.cnb.cool/xjtu-cs/training/personal-knowlage-base-project/exercise-dev-env:ollama
       runner:
-        tags: cnb:arch:amd64:gpu
+        tags: cnb:arch:amd64:gpu:H20
       services:
         - vscode
         - docker
