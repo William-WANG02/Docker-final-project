@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     DEEPSEEK_MODEL: str = "deepseek-chat"  # 默认模型名称
 
     # Ollama settings
-    OLLAMA_API_BASE: str = os.getenv("OLLAMA_API_BASE", "http:/deepseek-r1:11434")
+    OLLAMA_API_BASE: str = os.getenv("OLLAMA_API_BASE", "http:/172.18.0.1:11434")
     OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "deepseek-r1:8b-0528-qwen3-q8_0")
     OLLAMA_EMBEDDINGS_MODEL: str = os.getenv("OLLAMA_EMBEDDINGS_MODEL", "nomic-embed-text")  # Added this line
     

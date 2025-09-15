@@ -59,7 +59,7 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile.dev
+      dockerfile: Dockerfile
     # image: docker.cnb.cool/opencamp/learning-docker/rag-baseon-deepsseek/frontend:latest
     environment:
       - WATCHPACK_POLLING=true
