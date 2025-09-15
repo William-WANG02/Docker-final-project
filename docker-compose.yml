@@ -1,139 +1,183 @@
 services:
-  nginx-dev:
+  nginx:
+    # 基础镜像：使用 nginx:alpine
     image: nginx:alpine
+    # 声明容器端口映射：宿主机80端口 映射 容器80端口
     ports:
       - "80:80"
+    # 存储：采用Bind Mount模式， 将宿主机 ./nginx.conf 和 容器 /etc/nginx/nginx.conf 文件映射
+    # 背景知识：nginx服务为路由转发服务，转发规则通过 nginx.conf 的配置文件声明
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    # 网络：采用自定义Bridge网络 名称为 app_network
+    networks:
+      - app_network
+    # 服务依赖：需要等minio,backend,frontend服务先于本服务启动
     depends_on:
       - frontend
       - backend
       - minio
-    networks:
-      - app_network
-    healthcheck:
-      test: ["CMD", "nginx", "-t"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    restart: unless-stopped
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # healthcheck:
+    #   test: ["CMD", "nginx", "-t"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+    # restart: unless-stopped
+    # logging:
+    #   driver: "json-file"
+    #   options:
+    #     max-size: "10m"
+    #     max-file: "3"
 
   backend:
     image: docker.cnb.cool/xjtu-cs/training/personal-knowlage-base-project/backend:latest
     # build:
     #   context: ./backend
     #   dockerfile: Dockerfile
+    # 端口映射：宿主机的8000端口 映射 容器的8000端口
     ports:
       - "8000:8000"
+    # 环境变量文件： .env 文件
     env_file:
       - .env
+    # 环境变量： DEBUG=1 和 PYTHONUNBUFFERED=1
     environment:
       - DEBUG=1
       - PYTHONUNBUFFERED=1
+    # 存储：采用Bind Mount模式， 分别将 
+    #      1.宿主机 ./backend目录 和 容器 /app目录 映射
+    #      2.宿主机 ./uploads目录 和 容器 /app/uploads目录 映射
     volumes:
       - ./backend:/app
       - ./uploads:/app/uploads
+    # 网络：采用自定义Bridge网络 名称为 app_network
     networks:
       - app_network
+    # 服务依赖：需要等 minio, db, chromadb 服务先于本服务启动
     depends_on:
       - db
       - chromadb
       - minio
-    restart: on-failure
-    deploy:
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # restart: on-failure
+    # deploy:
+    #   restart_policy:
+    #     condition: on-failure
+    #     delay: 5s
+    #     max_attempts: 3
+    # logging:
+    #   driver: "json-file"
+    #   options:
+    #     max-size: "10m"
+    #     max-file: "3"
 
   frontend:
     # build:
     #   context: ./frontend
     #   dockerfile: Dockerfile
     image: docker.cnb.cool/xjtu-cs/training/personal-knowlage-base-project/frontend:latest
+    # 环境变量：
+    #  - WATCHPACK_POLLING=true
+    #  - CHOKIDAR_USEPOLLING=true
+    #  - NODE_ENV=development
+    #  - NEXT_PUBLIC_API_URL=http://localhost/api
     environment:
       - WATCHPACK_POLLING=true
       - CHOKIDAR_USEPOLLING=true
       - NODE_ENV=development
       - NEXT_PUBLIC_API_URL=http://localhost/api
+    # 环境变量文件： .env 文件
+    env_file:
+      - .env
+    # 端口映射：宿主机的3000端口 映射 容器的3000端口
     ports:
       - "3000:3000"
+    # 存储：采用Bind Mount模式， 分别将 
+    #      1.宿主机 ./frontend目录 和 容器 /app目录 映射
+    #      2.宿主机 /app/node_modules 目录 和 容器 /app/node_modules 目录 映射
     volumes:
       - ./frontend:/app
       - /app/node_modules
-    env_file:
-      - .env
+    # 网络：采用自定义Bridge网络 名称为 app_network
     networks:
       - app_network
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    # logging:
+    #   driver: "json-file"
+    #   options:
+    #     max-size: "10m"
+    #     max-file: "3"
 
   db:
     image: mysql:8.0
     command: --default-authentication-plugin=mysql_native_password
+    # 环境变量：
+    # - MYSQL_ROOT_PASSWORD=root
+    # - MYSQL_DATABASE=ragwebui
+    # - MYSQL_USER=ragwebui
+    # - MYSQL_PASSWORD=ragwebui
+    # - TZ=Asia/Shanghai
     environment:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_DATABASE=ragwebui
       - MYSQL_USER=ragwebui
       - MYSQL_PASSWORD=ragwebui
       - TZ=Asia/Shanghai
+    # 端口映射：宿主机的 3306 端口 映射 容器的 3306 端口
     ports:
       - "3306:3306"
+    # 存储：采用Volume数据卷模式， 将 
+    #      1. mysql_data数据卷 和 容器 /var/lib/mysql 目录 映射
     volumes:
       - mysql_data:/var/lib/mysql
+    # 网络：采用自定义Bridge网络 名称为 app_network
     networks:
       - app_network
 
   chromadb:
     image: chromadb/chroma:latest
-    ports:
-      - "8001:8000"
+    # 存储：采用Volume数据卷模式， 将 
+    #      1. chroma_data数据卷 和 容器 /chroma/chroma 目录 映射
     volumes:
       - chroma_data:/chroma/chroma
+    # 网络：采用自定义Bridge网络 名称为 app_network
     networks:
       - app_network
+    # 端口映射：宿主机的8001端口 映射 容器的8000端口
+    ports:
+      - "8001:8000"
 
   minio:
     image: minio/minio:latest
-    ports:
-      - "9000:9000"
-      - "9001:9001"
+    # 环境变量：
+    # - MINIO_ROOT_USER=minioadmin
+    # - MINIO_ROOT_PASSWORD=minioadmin
     environment:
       - MINIO_ROOT_USER=minioadmin
       - MINIO_ROOT_PASSWORD=minioadmin
+    # 存储：采用Volume数据卷模式， 将 
+    #      1. minio_data数据卷 和 容器 /data 目录 映射
     volumes:
       - minio_data:/data
-    command: server --console-address ":9001" /data
+    # 网络：采用自定义Bridge网络 名称为 app_network
     networks:
       - app_network
+    # 端口映射：宿主机的9000端口 映射 容器的9000端口，宿主机的9001端口 映射 容器的9001端口
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    # 容器运行启动命令：  server --console-address ":9001" /data
+    command: server --console-address ":9001" /data
 
-  # deepseek-r1:
-  #   image: ollama/ollama:latest
-  #   ports:
-  #     - "11434:11434"
-  #   volumes:
-  #     - /workspace/deepseek-models:/root/.ollama/models
-  #   networks:
-  #     - app_network
 
+# 创建Volume数据卷
+#   mysql_data
+#   chroma_data
+#   minio_data
 volumes:
   mysql_data:
   chroma_data:
   minio_data:
 
+# 创建网络：名称为app_network，类型为“自定义Bridge”
 networks:
   app_network:
     driver: bridge
