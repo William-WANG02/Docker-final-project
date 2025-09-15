@@ -20,6 +20,7 @@
 ### 1. 安装 Ollama
 
 1. 访问 [Ollama 官网](https://ollama.com/) 下载并安装对应系统版本
+curl -fsSL https://ollama.com/install.sh | sh
 2. 验证安装：
 ````bash
 ollama --version
@@ -29,7 +30,7 @@ ollama --version
 
 我们需要两个模型：
 - deepseek-r1:7b 用于对话生成
-- nomic-embed-text 用于文本向量化
+- all-minilm 用于文本向量化
 
 执行以下命令下载模型：
 ````bash
@@ -37,7 +38,7 @@ ollama --version
 ollama pull deepseek-r1:7b
 
 # 下载向量模型  
-ollama pull nomic-embed-text
+ollama pull all-minilm
 ````
 
 ## 🔧 部署知识库系统
@@ -65,7 +66,7 @@ OLLAMA_API_BASE=http://host.docker.internal:11434
 OLLAMA_MODEL=deepseek-r1:7b
 # Embedding 配置
 EMBEDDINGS_PROVIDER=ollama
-OLLAMA_EMBEDDINGS_MODEL=nomic-embed-text
+OLLAMA_EMBEDDINGS_MODEL=all-minilm
 
 # 向量数据库配置
 VECTOR_STORE_TYPE=chroma
