@@ -11,17 +11,6 @@ services:
       - minio
     networks:
       - app_network
-    # healthcheck:
-    #   test: ["CMD", "nginx", "-t"]
-    #   interval: 30s
-    #   timeout: 10s
-    #   retries: 3
-    # restart: unless-stopped
-    # logging:
-    #   driver: "json-file"
-    #   options:
-    #     max-size: "10m"
-    #     max-file: "3"
 
   backend:
     # image: docker.cnb.cool/opencamp/learning-docker/rag-baseon-deepsseek/backend:latest
@@ -44,23 +33,11 @@ services:
       - db
       - chromadb
       - minio
-      - deepseek-r1
-    # restart: on-failure
-    # deploy:
-    #   restart_policy:
-    #     condition: on-failure
-    #     delay: 5s
-    #     max_attempts: 3
-    # logging:
-    #   driver: "json-file"
-    #   options:
-    #     max-size: "10m"
-    #     max-file: "3"
 
   frontend:
     build:
       context: ./frontend
-      dockerfile: Dockerfile.dev
+      dockerfile: Dockerfile
     # image: docker.cnb.cool/opencamp/learning-docker/rag-baseon-deepsseek/frontend:latest
     environment:
       - WATCHPACK_POLLING=true
@@ -76,11 +53,6 @@ services:
       - .env
     networks:
       - app_network
-    # logging:
-    #   driver: "json-file"
-    #   options:
-    #     max-size: "10m"
-    #     max-file: "3"
 
   db:
     image: mysql:8.0
@@ -118,15 +90,6 @@ services:
     volumes:
       - minio_data:/data
     command: server --console-address ":9001" /data
-    networks:
-      - app_network
-
-  deepseek-r1:
-    image: ollama/ollama:latest
-    ports:
-      - "11434:11434"
-    volumes:
-      - /workspace/deepseek-models:/root/.ollama/models
     networks:
       - app_network
 

@@ -9,16 +9,16 @@ $:
         - docker
       env:
         OLLAMA_MODELS: /workspace/deepseek-models
-        # OLLAMA_ORIGINS: "*"
-        # OLLAMA_HOST: 0.0.0.0
-        # OLLAMA_PORT: 11434
+        OLLAMA_ORIGINS: "*"
+        OLLAMA_HOST: 0.0.0.0
+        OLLAMA_PORT: 11434
         CNB_WELCOME_EXECUTE_COMMAND: |
           docker compose up -d
-      # stages:
-      #   - name: start ollama
-      #     script: |
-      #       export OLLAMA_FLASH_ATTENTION=1
-      #       nohup ollama serve > /dev/null 2>&1 &     
+      stages:
+        - name: start ollama
+          script: |
+            export OLLAMA_FLASH_ATTENTION=1
+            nohup ollama serve > /dev/null 2>&1 &     
 main:
   push:
     - services:
