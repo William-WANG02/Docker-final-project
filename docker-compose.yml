@@ -44,7 +44,6 @@ services:
       - db
       - chromadb
       - minio
-      - deepseek-r1
     restart: on-failure
     deploy:
       restart_policy:
