@@ -1,7 +1,7 @@
 $:
   vscode:
     - docker:
-        image: docker.cnb.cool/opencamp/learning-docker/exercise-dev-env:ollama
+        image: docker.cnb.cool/opencamp/learning-docker/exercise-dev-env:latest
       runner:
         tags: cnb:arch:amd64:gpu
       services:
@@ -14,11 +14,11 @@ $:
         OLLAMA_PORT: 11434
         CNB_WELCOME_EXECUTE_COMMAND: |
           docker compose up -d
-      stages:
-        - name: start ollama
-          script: |
-            export OLLAMA_FLASH_ATTENTION=1
-            nohup ollama serve > /dev/null 2>&1 &     
+      # stages:
+      #   - name: start ollama
+      #     script: |
+      #       export OLLAMA_FLASH_ATTENTION=1
+      #       nohup ollama serve > /dev/null 2>&1 &     
 main:
   push:
     - services:
