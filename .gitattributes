@@ -30,3 +30,8 @@ deepseek-models/blobs/sha256-aaaa4f4b6e97126792fd433a2985b2a0bee5c4d69d9bf2cbcc7
 deepseek-models/blobs/sha256-c5ad996bda6eed4df6e3b605a9869647624851ac248209d22fd5e2c0cc1121d3 filter=lfs diff=lfs merge=lfs -text
 deepseek-models/blobs/sha256-6e4c38e1172f42fdbff13edf9a7a017679fb82b0fde415a3e8b3c31c6ed4a4e4 filter=lfs diff=lfs merge=lfs -text
 deepseek-models/blobs/sha256-ed8474dc73db8ca0d85c1958c91c3a444e13a469c2efb10cd777ca9baeaddcb7 filter=lfs diff=lfs merge=lfs -text
+
+deepseek-models/blobs/sha256-31df23ea7daa448f9ccdbbcecce6c14689c8552222b80defd3830707c0139d4f filter=lfs diff=lfs merge=lfs -text
+deepseek-models/blobs/sha256-970aa74c0a90ef7482477cf803618e776e173c007bf957f635f1015bfcfef0e6 filter=lfs diff=lfs merge=lfs -text
+deepseek-models/blobs/sha256-c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4 filter=lfs diff=lfs merge=lfs -text
+deepseek-models/blobs/sha256-ce4a164fc04605703b485251fe9f1a181688ba0eb6badb80cc6335c0de17ca0d filter=lfs diff=lfs merge=lfs -text
