@@ -24,7 +24,7 @@ services:
         max-file: "3"
 
   backend:
-    image: docker.cnb.cool/opencamp/learning-docker/rag-baseon-deepsseek/backend:latest
+    image: docker.cnb.cool/xjtu-cs/training/personal-knowlage-base-project/backend:latest
     # build:
     #   context: ./backend
     #   dockerfile: Dockerfile
@@ -60,7 +60,7 @@ services:
     # build:
     #   context: ./frontend
     #   dockerfile: Dockerfile
-    image: docker.cnb.cool/opencamp/learning-docker/rag-baseon-deepsseek/frontend:latest
+    image: docker.cnb.cool/xjtu-cs/training/personal-knowlage-base-project/frontend:latest
     environment:
       - WATCHPACK_POLLING=true
       - CHOKIDAR_USEPOLLING=true
