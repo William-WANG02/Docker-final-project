@@ -5,7 +5,13 @@
       dockerUser: ${CNB_TOKEN_USER_NAME}
       dockerPassword: ${CNB_TOKEN}
 
-?  
+$:
+  vscode:
+  - docker:
+      image: docker.cnb.cool/xjtu-cs/training/images/exercise-dev-env:latest
+    services:
+    - vscode
+    - docker
 
   web_trigger_oneclickexport:
     check_exercise1:
