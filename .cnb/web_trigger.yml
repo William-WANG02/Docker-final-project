@@ -1,0 +1,10 @@
+# Custom Button Configuration
+# For more information, please refer to https://docs.cnb.cool/en/web-trigger.html
+#
+
+branch:
+- reg: ".*"
+  buttons:
+  - name: "一键导出pr文件"
+    description: "一键导出"
+    event: web_trigger_oneclickexport

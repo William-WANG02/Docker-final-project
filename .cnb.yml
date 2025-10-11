@@ -1,24 +1,23 @@
-$:
-  vscode:
-    - docker:
-        image: docker.cnb.cool/xjtu-cs/training/personal-knowlage-base-project/exercise-dev-env:ollama
-      runner:
-        tags: cnb:arch:amd64:gpu:H20
+.image: &trigger_image
+  docker:
+    image:
+      name: docker.cnb.cool/xjtu-cs/training/images/exercise-dev-env:latest
+      dockerUser: ${CNB_TOKEN_USER_NAME}
+      dockerPassword: ${CNB_TOKEN}
+
+?  
+
+  web_trigger_oneclickexport:
+    check_exercise1:
+      <<: *trigger_image
       services:
-        - vscode
-        - docker
-      env:
-        OLLAMA_MODELS: /workspace/deepseek-models
-        OLLAMA_ORIGINS: "*"
-        OLLAMA_HOST: 0.0.0.0
-        OLLAMA_PORT: 11434
-        CNB_WELCOME_EXECUTE_COMMAND: |
-          docker compose up -d
+      - docker
+      runner:
+        tags: cnb:arch:amd64
       stages:
-        - name: start ollama
-          script: |
-            export OLLAMA_FLASH_ATTENTION=1
-            nohup ollama serve > /dev/null 2>&1 &     
+      - name: check
+        script: python download.py
+  
 main:
   push:
     - services:
