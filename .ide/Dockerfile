@@ -16,7 +16,7 @@ ENV LANG C.UTF-8
 ENV LANGUAGE C.UTF-8
 
 # 新增：验证Python安装（构建时会输出版本信息）
-RUN python --version && pip --version
+RUN python3 --version && pip3 --version
 
 RUN curl -fsSL https://ollama.com/install.sh | sh
 
