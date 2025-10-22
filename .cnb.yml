@@ -1,49 +1,10 @@
-.image: &trigger_image
-  docker:
-    image:
-      name: docker.cnb.cool/xjtu-cs/training/images/exercise-dev-env:latest
-      dockerUser: ${CNB_TOKEN_USER_NAME}
-      dockerPassword: ${CNB_TOKEN}
-
 $:
   vscode:
-  - docker:
-      image: docker.cnb.cool/xjtu-cs/training/images/exercise-dev-env:latest
-    services:
-    - vscode
-    - docker
-
-  web_trigger_oneclickexport:
-    check_exercise1:
-      <<: *trigger_image
+    - docker:
+        build: 
+          dockerfile: .ide/Dockerfile
+      runner:
+        tags: cnb:arch:amd64:gpu:H20
       services:
-      - docker
-      runner:
-        tags: cnb:arch:amd64
-      stages:
-      - name: check
-        script: python download.py
-  
-main:
-  push:
-    - services:
-        - docker    
-      git:
-        lfs: false
-      runner:
-        cpus: 32
-      stages:
-        - name: build frontend image
-          jobs:
-            - name: docker build
-              script: | 
-                docker build -t ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/frontend:latest ./frontend
-            - name: docker push
-              script: docker push ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/frontend:latest     
-        - name: build backend image
-          jobs:
-            - name: docker build
-              script: | 
-                docker build -t ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/backend:latest ./backend
-            - name: docker push
-              script: docker push ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/backend:latest     
+        - vscode
+        - docker
