@@ -23,5 +23,6 @@ RUN curl -fsSL https://ollama.com/install.sh | sh
 
 # Ollama配置
 ENV OLLAMA_MODELS=/workspace/deepseek-models
-# ENV OLLAMA_HOST=0.0.0.0
+# 监听所有接口
+ENV OLLAMA_HOST=0.0.0.0
 ENV OLLAMA_ORIGINS=*

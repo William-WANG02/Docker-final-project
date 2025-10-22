@@ -142,6 +142,11 @@ docker compose up -d --build
 
 1. Ollama 服务无法连接
    - 检查 Ollama 是否正常运行：`ollama list`
+      ```
+      获取docker0网关地址
+      DOCKER_GATEWAY=$(ip addr show docker0 | grep "inet " | awk '{print $2}' | cut -d'/' -f1)
+      echo $DOCKER_GATEWAY
+      ```
    - 检查 Docker 网络配置是否正确
 
 2. 文档处理失败
