@@ -16,21 +16,21 @@
 #     pip install --no-cache-dir -r requirements.txt
 #   、、、
 
-# 6. [拷贝]宿主机当前上下文目录 整体拷贝至 容器上下文目录 下
+# 6. [拷贝] 宿主机entrypoint.sh文件 到 容器上下文目录
 
-# 7. [运行shell指令]通过 mkdir命令 新建叫做 uploads 的文件目录
+# 7.[运行shell指令] 为entrypoint.sh文件增加可执行权限
+#   、、、
+#   chmod +x entrypoint.sh
+#   、、、
 
-# 8. 设置[环境变量]
+# 8. [拷贝]宿主机当前上下文目录 整体拷贝至 容器上下文目录 下
+
+# 9. [运行shell指令]通过 mkdir命令 新建叫做 uploads 的文件目录
+
+# 10. 设置[环境变量]
 #   、、、
 #   PYTHONPATH=/app
 #   ENVIRONMENT=production
-#   、、、
-
-# 9. [拷贝] 宿主机entrypoint.sh文件 到 容器上下文目录
-
-# 10.[运行shell指令] 为entrypoint.sh文件增加可执行权限
-#   、、、
-#   chmod +x entrypoint.sh
 #   、、、
 
 # 11.设置[容器运行入口点] 为 entrypoint.sh 文件
