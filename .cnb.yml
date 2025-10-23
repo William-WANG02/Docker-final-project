@@ -3,7 +3,7 @@ $:
     - docker:
         build: 
           dockerfile: .ide/Dockerfile
-        # image: docker.cnb.cool/coldenn/ccnu-docker-open-camp/final-project/final-project-dev-env:latest
+        # image: docker.cnb.cool/coldenn/docker-open-camp/final-project/final-project-dev-env:latest
       runner:
         tags: cnb:arch:amd64:gpu:H20
       services:
