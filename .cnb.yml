@@ -46,7 +46,7 @@ main:
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" 'http://127.0.0.1/api/auth/register' -H "Content-Type: application/json" --data-raw '{"email": "admin123@example.com", "username": "admin123", "password": "Admin123"}')
             
-            if [ $STATUS_CODE -eq 201 ]; then
+            if [ $STATUS_CODE -eq 200 ]; then
                 echo "[SUCCESS] 注册成功"
             else
                 ERROR_RESPONSE=$(cat "$RESPONSE_FILE")
