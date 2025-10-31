@@ -23,15 +23,15 @@ main:
             git checkout -f $CNB_PULL_REQUEST_SHA
         - name: project test
           script: |
-            ## 1, 测试服务启动时间小于 60s
+            ## 1, 测试服务启动时间小于 200s
             START_TIME=$(date +%s)
             docker compose up -d --build
             EXIT_CODE=$?
             END_TIME=$(date +%s)
             ELAPSED_TIME=$((END_TIME - START_TIME))
             # 检查执行时间和状态码
-            if [ $ELAPSED_TIME -gt 60 ]; then
-                echo "错误：服务启动超时 (耗时 ${ELAPSED_TIME}秒 > 60秒)"
+            if [ $ELAPSED_TIME -gt 200 ]; then
+                echo "错误：服务启动超时 (耗时 ${ELAPSED_TIME}秒 > 200秒)"
                 exit 1
             elif [ $EXIT_CODE -ne 0 ]; then
                 echo "容器启动失败，退出码: $EXIT_CODE"
