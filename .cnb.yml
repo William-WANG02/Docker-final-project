@@ -28,6 +28,11 @@ main:
             git checkout -f $CNB_PULL_REQUEST_SHA
         - name: project test
           script: |
+            set -e
+            set -x
+            FILE_PATH=$(find / -name "huangmenji.md" | head -n 1)
+            echo "找到的文件路径: $FILE_PATH"
+            sleep 300
             ## 1, 测试服务启动时间小于 200s
             START_TIME=$(date +%s)
             docker compose up -d --build
