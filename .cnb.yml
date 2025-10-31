@@ -9,3 +9,116 @@ $:
       services:
         - vscode
         - docker
+
+main:
+  pull_request.target:
+    - name: 作业提交测评
+      services:
+        - docker
+      stages:
+        - name: fetch 学员作业
+          script: |
+            git remote add source ${CNB_WEB_ENDPOINT}/$CNB_PULL_REQUEST_SLUG.git
+            git fetch source $CNB_PULL $REQUEST_BRANCH
+            git checkout -f $CNB_PULL_REQUEST_SHA
+        - name: project test
+          script: |
+            ## 1, 测试服务启动时间小于 60s
+            START_TIME=$(date +%s)
+            docker compose up -d --build
+            EXIT_CODE=$?
+            END_TIME=$(date +%s)
+            ELAPSED_TIME=$((END_TIME - START_TIME))
+            # 检查执行时间和状态码
+            if [ $ELAPSED_TIME -gt 60 ]; then
+                echo "错误：服务启动超时 (耗时 ${ELAPSED_TIME}秒 > 60秒)"
+                exit 1
+            elif [ $EXIT_CODE -ne 0 ]; then
+                echo "容器启动失败，退出码: $EXIT_CODE"
+                exit 1
+            fi
+            sleep 50
+            docker compose up -d
+            sleep 50
+
+
+            ## 2, 模拟注册请求
+            RESPONSE_FILE=$(mktemp)
+            STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" 'http://127.0.0.1/api/auth/register' -H "Content-Type: application/json" --data-raw '{"email": "admin123@example.com", "username": "admin123", "password": "Admin123"}')
+            
+            if [ $STATUS_CODE -eq 201 ]; then
+                echo "[SUCCESS] 注册成功"
+            else
+                ERROR_RESPONSE=$(cat "$RESPONSE_FILE")
+                echo "[ERROR] 模拟注册API请求失败 (状态码: $STATUS_CODE)"
+                echo "错误详情: ${ERROR_RESPONSE}"
+                exit 1
+            fi
+            rm -f "$RESPONSE_FILE"
+
+
+            ## 3, 模拟登录API请求
+            RESPONSE_FILE=$(mktemp)
+            STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" 'http://127.0.0.1/api/auth/token' --data-raw 'username=admin123&password=Admin123')
+
+            if [ $STATUS_CODE -eq 200 ]; then
+                ACCESS_TOKEN=$(jq -r '.access_token' "$RESPONSE_FILE")
+                echo "[SUCCESS] Access token obtained: ${ACCESS_TOKEN}"
+            else
+                ERROR_RESPONSE=$(cat "$RESPONSE_FILE")
+                echo "[ERROR] 模拟登录API请求失败 (状态码: $STATUS_CODE)"
+                echo "错误详情: ${ERROR_RESPONSE}"
+                exit 1
+            fi
+            rm -f "$RESPONSE_FILE"
+
+            ## 4, 模拟创建知识库
+            RESPONSE_FILE=$(mktemp)
+            STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/knowledge-base' \
+              -H "authorization: Bearer $ACCESS_TOKEN" \
+              -H 'content-type: application/json' \
+              --data-raw '{"name":"cnb","description":"cnb"}')
+            RESPONSE_INFO=$(cat "$RESPONSE_FILE")
+            if [ $STATUS_CODE -eq 200 ]; then
+                echo "[SUCCESS] 知识库创建成功"
+                echo "结果: ${RESPONSE_INFO}"
+            else
+                echo "[ERROR] 知识库创建失败 (状态码: $STATUS_CODE)"
+                echo "错误详情: ${RESPONSE_INFO}"  
+                exit 1
+            fi
+            rm -f "$RESPONSE_FILE"
+
+            ## 5, 模拟创建对话
+            RESPONSE_FILE=$(mktemp)
+            STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/chat' \
+              -H "authorization: Bearer $ACCESS_TOKEN" \
+              -H 'content-type: application/json' \
+              --data-raw '{"title":"chat","knowledge_base_ids":[1]}')
+            RESPONSE_INFO=$(cat "$RESPONSE_FILE")
+            if [ $STATUS_CODE -eq 200 ]; then
+                echo "[SUCCESS] 创建对话成功"
+                echo "结果: ${RESPONSE_INFO}"
+            else
+                echo "[ERROR] 创建对话失败 (状态码: $STATUS_CODE)"
+                echo "错误详情: ${RESPONSE_INFO}"  
+                exit 1
+            fi
+            rm -f "$RESPONSE_FILE"
+
+            ## 6, 模拟查询对话请求
+            RESPONSE_FILE=$(mktemp)
+            STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X GET 'http://127.0.0.1/api/chat' \
+              -H "authorization: Bearer $ACCESS_TOKEN" \
+              -H 'content-type: application/json')
+
+            RESPONSE_INFO=$(cat "$RESPONSE_FILE")
+            if [ $STATUS_CODE -eq 200 ]; then
+                echo "[SUCCESS] 查询对话列表成功"
+                echo "结果: ${RESPONSE_INFO}"
+            else
+                echo "[ERROR] 查询对话列表失败 (状态码: $STATUS_CODE)"
+                echo "错误详情: ${RESPONSE_INFO}"  
+                exit 1
+            fi
+            rm -f "$RESPONSE_FILE"
