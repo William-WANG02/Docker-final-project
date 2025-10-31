@@ -45,7 +45,7 @@ main:
             echo "启动耗时：${ELAPSED_TIME}秒"
             sleep 50
             docker compose up -d
-            ollama serve
+            nohup ollama serve > /dev/null 2>&1 &
             sleep 50
 
 
