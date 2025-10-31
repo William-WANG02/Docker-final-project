@@ -9,6 +9,8 @@ $:
       services:
         - vscode
         - docker
+      stages:
+        - nohup ollama serve > /dev/null 2>&1 &
 
 main:
   pull_request.target:
@@ -45,11 +47,40 @@ main:
             echo "启动耗时：${ELAPSED_TIME}秒"
             sleep 10
             docker compose up -d
-            nohup ollama serve > /dev/null 2>&1 &
             sleep 50
 
+            ## 2, 测试 backend 容器访问 Ollama
+            docker exec -it backend /bin/bash -c '
+              set -e
+              
+              apt update
+              apt install -y curl
+              # 检查环境变量
+              if [ -z "$OLLAMA_API_BASE" ]; then
+                echo "❌ 错误：OLLAMA_API_BASE 环境变量未设置"
+                exit 1
+              fi
+              
+              echo "🔍 检测到 OLLAMA_API_BASE: $OLLAMA_API_BASE"
+              
+              # 测试连接（带超时）
+              if ! curl -sf --connect-timeout 5 --max-time 10 "$OLLAMA_API_BASE/api/version" > /dev/null; then
+                echo "❌ 错误：无法访问 $OLLAMA_API_BASE"
+                echo "💡 请检查："
+                echo "   1. Ollama 服务是否运行"
+                echo "   2. 网络配置是否正确"
+                echo "   3. 防火墙设置"
+                exit 1
+              fi
+              
+              # 获取版本信息
+              VERSION=$(curl -s "$OLLAMA_API_BASE/api/version" 2>/dev/null | grep -o "\"version\":\"[^\"]*\"" | cut -d\" -f4)
+              
+              echo "✅ OLLAMA_API_BASE 访问正常"
+              [ -n "$VERSION" ] && echo "📌 Ollama 版本: $VERSION"
+            '
 
-            ## 2, 模拟注册请求
+            ## 3, 模拟注册请求
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" 'http://127.0.0.1/api/auth/register' -H "Content-Type: application/json" --data-raw '{"email": "admin123@example.com", "username": "admin123", "password": "Admin123"}')
             
@@ -64,7 +95,7 @@ main:
             rm -f "$RESPONSE_FILE"
 
 
-            ## 3, 模拟登录API请求
+            ## 4, 模拟登录API请求
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" 'http://127.0.0.1/api/auth/token' --data-raw 'username=admin123&password=Admin123')
 
@@ -79,7 +110,7 @@ main:
             fi
             rm -f "$RESPONSE_FILE"
 
-            ## 4, 模拟创建知识库
+            ## 5, 模拟创建知识库
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/knowledge-base' \
               -H "authorization: Bearer $ACCESS_TOKEN" \
@@ -96,7 +127,7 @@ main:
             fi
             rm -f "$RESPONSE_FILE"
 
-            ## 5, 上传文件到知识库
+            ## 6, 上传文件到知识库
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/knowledge-base/1/documents/upload' \
               -H "authorization: Bearer $ACCESS_TOKEN" \
@@ -113,7 +144,7 @@ main:
             fi
             rm -f "$RESPONSE_FILE"
 
-            ## 6, 触发处理文件
+            ## 7, 触发处理文件
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/knowledge-base/1/documents/process' \
               -H "authorization: Bearer $ACCESS_TOKEN" \
@@ -135,10 +166,10 @@ main:
             fi
             rm -f "$RESPONSE_FILE"
 
-            ## 7, 等待处理完成
-            sleep 60
+            ## 9, 检查是否处理完毕
 
-            ## 8, 模拟创建对话
+            ## 10, 模拟创建对话
+            sleep 20
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/chat' \
               -H "authorization: Bearer $ACCESS_TOKEN" \
@@ -154,4 +185,5 @@ main:
                 exit 1
             fi
             rm -f "$RESPONSE_FILE"
-            
+
+
