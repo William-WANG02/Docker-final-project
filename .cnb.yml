@@ -18,6 +18,8 @@ main:
       docker:
         build:
           dockerfile: .ide/Dockerfile
+      runner:
+        tags: cnb:arch:amd64:gpu:H20
       stages:
         - name: fetch 学员作业
           script: |
@@ -40,6 +42,7 @@ main:
                 echo "容器启动失败，退出码: $EXIT_CODE"
                 exit 1
             fi
+            echo "启动耗时：${ELAPSED_TIME}秒"
             sleep 50
             docker compose up -d
             ollama serve
