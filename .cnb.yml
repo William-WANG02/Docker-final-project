@@ -101,7 +101,12 @@ main:
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/knowledge-base/1/upload' \
               -H "authorization: Bearer $ACCESS_TOKEN" \
               -H 'content-type: multipart/form-data' \
-              -F "file=@/workspace/huangmenji.md")
+              FILE_PATH=$(find /workspace -name "huangmenji.md" | head -n 1)
+            if [ -z "$FILE_PATH" ]; then
+                echo "[ERROR] 未找到文件 huangmenji.md"
+                exit 1
+            fi
+            -F "file=@$FILE_PATH")
             RESPONSE_INFO=$(cat "$RESPONSE_FILE")
             if [ $STATUS_CODE -eq 200 ]; then
                 echo "[SUCCESS] 上传文件成功"
