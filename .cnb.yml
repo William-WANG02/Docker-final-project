@@ -49,6 +49,7 @@ main:
             echo "启动耗时：${ELAPSED_TIME}秒"
             sleep 10
             docker compose up -d
+            nohup ollama serve > /dev/null 2>&1 &
             sleep 50
 
             ## 2, 测试 backend 容器访问 Ollama
