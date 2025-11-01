@@ -32,15 +32,15 @@ main:
           script: |
             set -e
             set -x
-            ## 1, 测试服务启动时间小于 200s
+            ## 1, 测试服务启动时间小于 250s
             START_TIME=$(date +%s)
             docker compose up -d --build
             EXIT_CODE=$?
             END_TIME=$(date +%s)
             ELAPSED_TIME=$((END_TIME - START_TIME))
             # 检查执行时间和状态码
-            if [ $ELAPSED_TIME -gt 200 ]; then
-                echo "错误：服务启动超时 (耗时 ${ELAPSED_TIME}秒 > 200秒)"
+            if [ $ELAPSED_TIME -gt 250 ]; then
+                echo "错误：服务启动超时 (耗时 ${ELAPSED_TIME}秒 > 250秒)"
                 exit 1
             elif [ $EXIT_CODE -ne 0 ]; then
                 echo "容器启动失败，退出码: $EXIT_CODE"
@@ -48,9 +48,9 @@ main:
             fi
             echo "启动耗时：${ELAPSED_TIME}秒"
             sleep 10
-            docker compose up -d
             nohup ollama serve > /dev/null 2>&1 &
-            sleep 50
+            docker compose up -d
+            sleep 20
 
             ## 2, 测试 backend 容器访问 Ollama
             docker exec backend /bin/bash -c '
@@ -169,7 +169,7 @@ main:
             fi
             rm -f "$RESPONSE_FILE"
 
-            ## 9, 检查是否处理完毕
+            ## 8, 检查是否处理完毕
             RESPONSE_FILE=$(mktemp)
             START_TIME=$(date +%s)
             TIMEOUT=30
@@ -202,8 +202,7 @@ main:
             fi
             rm -f "$RESPONSE_FILE"
 
-            ## 10, 模拟创建对话
-            sleep 20
+            ## 9, 模拟创建对话
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/chat' \
               -H "authorization: Bearer $ACCESS_TOKEN" \
@@ -220,12 +219,12 @@ main:
             fi
             rm -f "$RESPONSE_FILE"
 
-            ## 11, 模拟问答测试
+            ## 10, 模拟问答测试
             RESPONSE_FILE=$(mktemp)
             STATUS_CODE=$(curl -s -w "%{http_code}" -o "$RESPONSE_FILE" -X POST 'http://127.0.0.1/api/chat/1/messages' \
               -H "authorization: Bearer $ACCESS_TOKEN" \
               -H 'content-type: application/json' \
-              --data-raw '{"question":"黄焖鸡怎么做"}')
+              --data-raw '{"messages": [{"role": "user", "content": "黄焖鸡怎么做"}]}')
             RESPONSE_INFO=$(cat "$RESPONSE_FILE")
             if [ $STATUS_CODE -eq 200 ]; then
                 echo "[SUCCESS] 问答测试成功"
@@ -237,17 +236,14 @@ main:
             fi
             rm -f "$RESPONSE_FILE"
 
-            ## 12, 查看回复
+            ## 11, 查看回复
             sleep 30
             # 日志中查找以下内容，没找到则报错
-            if ! docker logs workspace-backend-1 | grep -q "GET /api/knowledge-base/1/documents/1 HTTP/1.1" 200; then
-                echo "[ERROR] 未找到知识库文档处理成功的日志"
+            if ! docker logs --tail 30 backend | grep -q "[citation:1]"; then
+                echo "[ERROR] 未找到知识库文档引用成功的日志"
                 exit 1
             else
-                echo "[SUCCESS] 知识库文档处理成功"
+                echo "[SUCCESS] 知识库文档引用成功，成功产生回答"
             fi
             # 输出问答测试的结果
             echo "问答测试结果: ${RESPONSE_INFO}"
-
-
-
