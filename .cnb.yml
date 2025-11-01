@@ -52,7 +52,7 @@ main:
             sleep 50
 
             ## 2, 测试 backend 容器访问 Ollama
-            docker exec -it backend /bin/bash -c '
+            docker exec backend /bin/bash -c '
               set -e
               
               apt update
