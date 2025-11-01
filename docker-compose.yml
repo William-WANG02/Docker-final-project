@@ -99,6 +99,11 @@ services:
     # 端口映射：宿主机的9000端口 映射 容器的9000端口，宿主机的9001端口 映射 容器的9001端口
     
     # 容器运行启动命令：  server --console-address ":9001" /data
+  
+  # .ide 已安装 ollama, 也可以自行创建 ollama 容器，注意使用 GPU
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: ollama
     
 
 
